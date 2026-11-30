@@ -10,7 +10,7 @@
 :root{--bg:#0c0c0e;--ink:#f5f5f7;--mute:rgba(245,245,247,.55);--glass:rgba(255,255,255,.08);--edge:rgba(255,255,255,.14)}
 *{box-sizing:border-box}
 html{color-scheme:dark}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh}
+body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh}
 #glow{position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(75% 60% at 50% 0%,var(--glow),transparent 75%);transition:--glow .8s ease}
 .wrap{max-width:1500px;min-height:100vh;margin:0 auto;padding:clamp(1.25rem,4vw,3rem) clamp(1rem,4vw,3rem) 1.75rem;display:flex;flex-direction:column}
 footer{margin-top:auto;padding-top:3.5rem;text-align:center;font-size:.8rem;color:var(--mute)}
@@ -24,7 +24,8 @@ footer{margin-top:auto;padding-top:3.5rem;text-align:center;font-size:.8rem;colo
 .grid{align-content:start;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:2.25rem 1.75rem}
 .card{all:unset;display:block;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .thumb{--rx:0deg;--ry:0deg;--s:1;position:relative;aspect-ratio:16/9;background:#1b1b1f;border-radius:20px;overflow:hidden;outline:1px solid rgba(255,255,255,.1);outline-offset:-1px;transform:perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)) scale(var(--s));transition:transform .18s ease-out,box-shadow .35s ease;box-shadow:0 8px 24px rgba(0,0,0,.35)}
-.thumb video,.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb video,.thumb img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+img,video{-webkit-user-drag:none}
 .thumb::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at var(--mx,50%) var(--my,0%),rgba(255,255,255,.24),transparent 55%);opacity:0;transition:opacity .3s;pointer-events:none}
 .card:hover .thumb,.card:focus-visible .thumb{--s:1.05;box-shadow:0 30px 60px rgba(0,0,0,.6)}
 .card:hover .thumb::after,.card:focus-visible .thumb::after{opacity:1}
@@ -33,20 +34,21 @@ footer{margin-top:auto;padding-top:3.5rem;text-align:center;font-size:.8rem;colo
 .dur{position:absolute;right:.6rem;top:.6rem;padding:.2rem .55rem;font-size:.75rem;font-weight:600;background:rgba(20,20,24,.5);border:1px solid var(--edge);border-radius:99px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 .meta{display:flex;align-items:center;justify-content:space-between;gap:.75rem;margin:.85rem .25rem 0}
 .name{margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;font-size:.95rem;color:var(--mute);transition:color .25s}
-.tag{--h:220;flex-shrink:0;padding:.15rem .55rem;font-size:.72rem;font-weight:600;line-height:1.3;color:hsl(var(--h) 85% 74%);background:hsl(var(--h) 70% 55% / .16);border:1px solid hsl(var(--h) 70% 62% / .3);border-radius:99px}
+.tag{--h:220;flex-shrink:0;padding:.15rem .55rem;font:500 .72rem/1.3 ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;color:hsl(var(--h) 85% 74%);background:hsl(var(--h) 70% 55% / .16);border:1px solid hsl(var(--h) 70% 62% / .3);border-radius:99px}
 .card:hover .name,.card:focus-visible .name{color:var(--ink)}
 .msg{grid-column:1/-1;padding:4rem 0;text-align:center;color:var(--mute);margin:0 auto;max-width:52ch}
 .msg strong{color:var(--ink)}
 .msg code{background:var(--glass);padding:.1rem .4rem;border-radius:6px}
-dialog{border:1px solid var(--edge);padding:0;background:rgba(30,30,34,.72);backdrop-filter:blur(40px) saturate(1.5);-webkit-backdrop-filter:blur(40px) saturate(1.5);color:var(--ink);width:min(96vw,900px);max-width:96vw;max-height:96vh;transition:width .35s cubic-bezier(.2,.8,.2,1);border-radius:24px;overflow:hidden;box-shadow:0 40px 100px rgba(0,0,0,.6)}
+dialog{border:1px solid var(--edge);padding:0;background:rgba(30,30,34,.72);backdrop-filter:blur(40px) saturate(1.5);-webkit-backdrop-filter:blur(40px) saturate(1.5);color:var(--ink);width:min(96vw,900px);max-width:96vw;max-height:96vh;transition:width .45s cubic-bezier(.2,.8,.2,1),height .45s cubic-bezier(.2,.8,.2,1);border-radius:24px;overflow:hidden;box-shadow:0 40px 100px rgba(0,0,0,.6)}
+dialog[open]{display:flex;flex-direction:column}
 dialog::backdrop{background:rgba(0,0,0,.55);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
 .lb-bar{display:flex;gap:1rem;justify-content:space-between;align-items:center;padding:.9rem 1.1rem}
 .lb-bar h2{margin:0;font-size:1.1rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lb-bar div{display:flex;gap:.4rem;flex-shrink:0}
 .lb-bar .chip{background:var(--glass);border:1px solid var(--edge);padding:.5rem 1rem}
 .lb-bar .chip:hover{background:rgba(255,255,255,.18)}
-#stage{background:#000;display:flex;justify-content:center}
-#stage video,#stage img{width:100%;height:auto;max-height:calc(96vh - 64px);object-fit:contain;display:block}
+#stage{flex:1;min-height:0;background:#000;display:flex;justify-content:center}
+#stage video,#stage img{width:100%;height:100%;object-fit:contain;display:block}
 @media (prefers-reduced-motion:reduce){.thumb{transition:none;transform:none}#glow{transition:none}dialog{transition:none}}
 </style>
 </head>
@@ -82,6 +84,10 @@ const SITE = {
 const VIDEO = /\.(mp4|webm|mov|m4v)$/i, IMAGE = /\.(gif|webp|png|jpe?g|avif)$/i;
 const HUES = { mp4: 215, webm: 170, mov: 270, m4v: 245, gif: 325, png: 145, jpg: 30, jpeg: 30, webp: 55, avif: 355 };
 const $ = s => document.querySelector(s);
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)');
+const EASE = 'cubic-bezier(.2,.8,.2,1)';
+/* No right-click menu and no dragging files out of the page */
+['contextmenu', 'dragstart'].forEach(t => document.addEventListener(t, e => e.preventDefault()));
 const enc = p => p.split('/').map(encodeURIComponent).join('/');
 const pretty = n => n.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ').trim();
 const fmt = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
@@ -155,6 +161,9 @@ function render() {
   const frag = document.createDocumentFragment();
   shown.forEach((c, i) => frag.append(card(c, i)));
   $('#grid').replaceChildren(frag);
+  if (!REDUCED.matches) [...$('#grid').children].forEach((b, i) => b.animate(
+    [{ opacity: 0, transform: 'translateY(22px) scale(.97)' }, { opacity: 1, transform: 'none' }],
+    { duration: 650, delay: Math.min(i, 12) * 45, easing: EASE, fill: 'backwards' }));
 }
 
 function card(c, i) {
@@ -197,31 +206,51 @@ function card(c, i) {
   b.addEventListener('pointerleave', rest);
   b.addEventListener('blur', () => glow(null));
   const meta = el('div', 'meta');
-  const tag = el('span', 'tag', c.ext);
+  const tag = el('span', 'tag', '.' + c.ext);
   tag.style.setProperty('--h', HUES[c.ext] ?? 220);
   meta.append(el('p', 'name', c.title), tag);
   b.append(t, meta);
-  b.onclick = () => open(i, media);
+  c.t = t; c.tm = media;
+  b.onclick = () => open(i);
   return b;
 }
 
 const lb = $('#lb');
+let anim = null, closing = false;
+
 function fit(c) {
   const w = c.w || 1600, h = c.h || 900;
   const head = lb.querySelector('.lb-bar').offsetHeight || 62;
   const maxW = Math.min(innerWidth * .96, 1280), maxH = innerHeight * .96 - head - 2;
   let s = Math.min(maxW / w, maxH / h);
   if (!c.video) s = Math.min(s, 2);
-  lb.style.width = Math.round(Math.max(w * s, Math.min(innerWidth * .96, 380)) + 2) + 'px';
+  const mw = Math.max(w * s, Math.min(innerWidth * .96, 380) - 2);
+  const mh = Math.min(mw * h / w, maxH);
+  lb.style.width = Math.round(mw + 2) + 'px';
+  lb.style.height = Math.round(mh + head + 2) + 'px';
 }
 addEventListener('resize', () => { if (lb.open && shown[current]) fit(shown[current]); });
-function open(i, thumbMedia) {
-  if (!shown.length) return;
+
+/* transform that moves the player window onto the clip's thumbnail (and back) */
+function originTransform(c) {
+  const r = lb.getBoundingClientRect(), t = c.t && c.t.getBoundingClientRect();
+  if (t && t.width && t.bottom > 0 && t.top < innerHeight) {
+    const dx = t.left + t.width / 2 - (r.left + r.width / 2), dy = t.top + t.height / 2 - (r.top + r.height / 2);
+    return `translate(${dx}px, ${dy}px) scale(${t.width / r.width})`;
+  }
+  return 'scale(.92)';
+}
+
+function open(i) {
+  if (!shown.length || closing) return;
+  const wasOpen = lb.open;
   current = (i + shown.length) % shown.length;
   const c = shown[current];
   let m;
-  if (c.video) { m = el('video'); m.controls = true; m.autoplay = true; m.loop = true; m.playsInline = true; m.src = c.src; }
-  else { m = el('img'); m.src = c.src; m.alt = c.title; }
+  if (c.video) {
+    m = el('video'); m.controls = true; m.autoplay = true; m.loop = true; m.playsInline = true; m.src = c.src;
+    m.setAttribute('controlslist', 'nodownload noplaybackrate'); m.disablePictureInPicture = true;
+  } else { m = el('img'); m.src = c.src; m.alt = c.title; m.draggable = false; }
   m.addEventListener(c.video ? 'loadedmetadata' : 'load', () => {
     c.w = m.videoWidth || m.naturalWidth; c.h = m.videoHeight || m.naturalHeight;
     if (shown[current] === c) fit(c);
@@ -230,14 +259,42 @@ function open(i, thumbMedia) {
   $('#stage').replaceChildren(m);
   $('#lbTitle').textContent = c.title;
   $('#prev').hidden = $('#next').hidden = shown.length < 2;
-  if (thumbMedia) glow(tint(thumbMedia));
-  if (!lb.open) lb.showModal();
+  if (c.tm) glow(tint(c.tm));
+  if (!wasOpen) {
+    lb.showModal();
+    if (!REDUCED.matches) {
+      anim && anim.cancel();
+      anim = lb.animate([{ transform: originTransform(c), opacity: 0 }, { opacity: 1, offset: .3 }, { transform: 'none', opacity: 1 }], { duration: 520, easing: EASE });
+      try { lb.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 450, easing: 'ease-out', pseudoElement: '::backdrop' }); } catch {}
+    }
+  } else if (!REDUCED.matches) {
+    m.animate([{ opacity: 0, transform: 'scale(.97)' }, { opacity: 1, transform: 'none' }], { duration: 450, easing: EASE });
+  }
   history.replaceState(null, '', '#' + encodeURIComponent(c.rel));
 }
+
+async function closeLb() {
+  if (!lb.open || closing) return;
+  if (REDUCED.matches) { lb.close(); return; }
+  closing = true;
+  const v = $('#stage video'); if (v) v.pause();
+  anim && anim.cancel();
+  const c = shown[current];
+  anim = lb.animate([{ transform: 'none', opacity: 1 }, { opacity: 0, offset: .75 }, { transform: c ? originTransform(c) : 'scale(.92)', opacity: 0 }],
+    { duration: 400, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' });
+  let bd = null;
+  try { bd = lb.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, easing: 'ease-in', fill: 'forwards', pseudoElement: '::backdrop' }); } catch {}
+  try { await anim.finished; } catch {}
+  lb.close();
+  anim.cancel(); bd && bd.cancel();
+  closing = false;
+}
+
 $('#prev').onclick = () => open(current - 1);
 $('#next').onclick = () => open(current + 1);
-$('#close').onclick = () => lb.close();
-lb.addEventListener('click', e => { if (e.target === lb) lb.close(); });
+$('#close').onclick = closeLb;
+lb.addEventListener('click', e => { if (e.target === lb) closeLb(); });
+lb.addEventListener('cancel', e => { e.preventDefault(); closeLb(); });
 lb.addEventListener('close', () => { $('#stage').replaceChildren(); glow(null); history.replaceState(null, '', location.pathname + location.search); });
 document.addEventListener('keydown', e => {
   if (!lb.open) return;
