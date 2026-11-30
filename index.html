@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Clips</title>
+<style>
+@property --glow{syntax:'<color>';inherits:false;initial-value:rgba(0,0,0,0)}
+:root{--bg:#0c0c0e;--ink:#f5f5f7;--mute:rgba(245,245,247,.55);--glass:rgba(255,255,255,.08);--edge:rgba(255,255,255,.14)}
+*{box-sizing:border-box}
+html{color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh}
+#glow{position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(75% 60% at 50% 0%,var(--glow),transparent 75%);transition:--glow .8s ease}
+.wrap{max-width:1500px;margin:0 auto;padding:clamp(1.25rem,4vw,3rem) clamp(1rem,4vw,3rem) 4rem}
+.bar{position:sticky;top:max(.75rem,env(safe-area-inset-top));z-index:5;display:flex;justify-content:center;margin-bottom:clamp(1.5rem,4vw,3rem)}
+.bar:empty{display:none}
+.pills{display:inline-flex;flex-wrap:wrap;gap:.25rem;padding:.3rem;background:var(--glass);border:1px solid var(--edge);border-radius:99px;backdrop-filter:blur(28px) saturate(1.5);-webkit-backdrop-filter:blur(28px) saturate(1.5)}
+.chip{font:600 .9rem/1 inherit;font-family:inherit;color:var(--ink);background:transparent;border:0;border-radius:99px;padding:.6rem 1.1rem;cursor:pointer;transition:background .2s,color .2s}
+.chip:hover{background:rgba(255,255,255,.12)}
+.chip[aria-pressed=true]{background:rgba(255,255,255,.92);color:#111}
+.chip:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:2.25rem 1.75rem}
+.card{all:unset;display:block;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.thumb{--rx:0deg;--ry:0deg;--s:1;position:relative;aspect-ratio:16/9;background:#1b1b1f;border-radius:20px;overflow:hidden;outline:1px solid rgba(255,255,255,.1);outline-offset:-1px;transform:perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)) scale(var(--s));transition:transform .18s ease-out,box-shadow .35s ease;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.thumb video,.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at var(--mx,50%) var(--my,0%),rgba(255,255,255,.24),transparent 55%);opacity:0;transition:opacity .3s;pointer-events:none}
+.card:hover .thumb,.card:focus-visible .thumb{--s:1.05;box-shadow:0 30px 60px rgba(0,0,0,.6)}
+.card:hover .thumb::after,.card:focus-visible .thumb::after{opacity:1}
+.card:focus-visible .thumb{box-shadow:0 0 0 3px rgba(255,255,255,.9),0 30px 60px rgba(0,0,0,.6)}
+.prog{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.9);transform:scaleX(0);transform-origin:left}
+.dur{position:absolute;right:.6rem;top:.6rem;padding:.2rem .55rem;font-size:.75rem;font-weight:600;background:rgba(20,20,24,.5);border:1px solid var(--edge);border-radius:99px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.name{margin:.85rem .25rem 0;font-weight:600;font-size:.95rem;color:var(--mute);transition:color .25s}
+.card:hover .name,.card:focus-visible .name{color:var(--ink)}
+.msg{grid-column:1/-1;padding:4rem 0;text-align:center;color:var(--mute);margin:0 auto;max-width:52ch}
+.msg strong{color:var(--ink)}
+.msg code{background:var(--glass);padding:.1rem .4rem;border-radius:6px}
+dialog{border:1px solid var(--edge);padding:0;background:rgba(30,30,34,.72);backdrop-filter:blur(40px) saturate(1.5);-webkit-backdrop-filter:blur(40px) saturate(1.5);color:var(--ink);width:min(96vw,1200px);max-height:96vh;border-radius:24px;overflow:hidden;box-shadow:0 40px 100px rgba(0,0,0,.6)}
+dialog::backdrop{background:rgba(0,0,0,.55);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.lb-bar{display:flex;gap:1rem;justify-content:space-between;align-items:center;padding:.9rem 1.1rem}
+.lb-bar h2{margin:0;font-size:1.1rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb-bar div{display:flex;gap:.4rem;flex-shrink:0}
+.lb-bar .chip{background:var(--glass);border:1px solid var(--edge);padding:.5rem 1rem}
+.lb-bar .chip:hover{background:rgba(255,255,255,.18)}
+#stage{background:#000;display:flex;justify-content:center}
+#stage video,#stage img{max-width:100%;max-height:78vh;display:block}
+@media (prefers-reduced-motion:reduce){.thumb{transition:none;transform:none}#glow{transition:none}}
+</style>
+</head>
+<body>
+<div id="glow"></div>
+<div class="wrap">
+  <div class="bar" id="bar"></div>
+  <main class="grid" id="grid" aria-live="polite"></main>
+</div>
+
+<dialog id="lb" aria-label="Clip player">
+  <div class="lb-bar">
+    <h2 id="lbTitle"></h2>
+    <div>
+      <button class="chip" id="prev">Previous</button>
+      <button class="chip" id="next">Next</button>
+      <button class="chip" id="close">Close</button>
+    </div>
+  </div>
+  <div id="stage"></div>
+</dialog>
+
+<script>
+/* ---------- EDIT THIS (only if needed) ---------- */
+const SITE = {
+  folder: "clips",   // folder in your repo that holds the clips
+  repo: "",          // "username/repo" – only needed with a custom domain or when previewing locally
+  branch: ""         // leave empty to use the repo's default branch
+};
+/* ------------------------------------------------ */
+
+const VIDEO = /\.(mp4|webm|mov|m4v)$/i, IMAGE = /\.(gif|webp|png|jpe?g)$/i;
+const $ = s => document.querySelector(s);
+const enc = p => p.split('/').map(encodeURIComponent).join('/');
+const pretty = n => n.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ').trim();
+const fmt = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+let clips = [], shown = [], current = -1, filter = 'All';
+
+/* Ambient glow: soft, slightly desaturated colour taken from the clip under the pointer */
+const cvs = document.createElement('canvas'); cvs.width = 16; cvs.height = 9;
+const ctx = cvs.getContext('2d', { willReadFrequently: true });
+function tint(m) {
+  try {
+    if (m.tagName === 'VIDEO' ? m.readyState < 2 : !m.complete) return null;
+    ctx.drawImage(m, 0, 0, 16, 9);
+    const d = ctx.getImageData(0, 0, 16, 9).data, n = d.length / 4;
+    let r = 0, g = 0, b = 0;
+    for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; }
+    r /= n; g /= n; b /= n;
+    const y = .3 * r + .59 * g + .11 * b;
+    const f = v => Math.round(Math.max(0, Math.min(255, (y + (v - y) * .8) * .85)));
+    return `rgb(${f(r)},${f(g)},${f(b)})`;
+  } catch { return null; }
+}
+const glow = c => $('#glow').style.setProperty('--glow', c || 'rgba(0,0,0,0)');
+
+function detectRepo() {
+  if (SITE.repo) return SITE.repo;
+  const h = location.hostname;
+  if (!h.endsWith('.github.io')) return null;
+  const owner = h.split('.')[0];
+  const seg = location.pathname.split('/').filter(Boolean)[0];
+  return owner + '/' + (seg && !/\.html?$/i.test(seg) ? seg : owner + '.github.io');
+}
+
+async function getMeta() {
+  try { const r = await fetch('clips.json', { cache: 'no-cache' }); return r.ok ? await r.json() : {}; }
+  catch { return {}; }
+}
+
+async function getPaths(meta) {
+  const repo = detectRepo();
+  if (repo) {
+    const r = await fetch(`https://api.github.com/repos/${repo}/git/trees/${SITE.branch || 'HEAD'}?recursive=1`);
+    if (r.ok) {
+      const j = await r.json();
+      const prefix = SITE.folder + '/';
+      return j.tree.filter(t => t.type === 'blob' && t.path.startsWith(prefix)).map(t => t.path.slice(prefix.length));
+    }
+  }
+  return Object.keys(meta); // fallback: files listed in clips.json
+}
+
+function message(html) { const d = el('div', 'msg'); d.innerHTML = html; $('#grid').replaceChildren(d); }
+
+function buildFilters() {
+  const bar = $('#bar'); bar.replaceChildren();
+  const cats = [...new Set(clips.map(c => c.cat))].sort();
+  if (cats.length < 2) return;
+  const pills = el('div', 'pills');
+  ['All', ...cats].forEach(c => {
+    const b = el('button', 'chip', c === 'All' ? 'All' : pretty(c));
+    b.setAttribute('aria-pressed', c === filter);
+    b.onclick = () => { filter = c; buildFilters(); render(); };
+    pills.append(b);
+  });
+  bar.append(pills);
+}
+
+function render() {
+  shown = clips.filter(c => filter === 'All' || c.cat === filter);
+  const frag = document.createDocumentFragment();
+  shown.forEach((c, i) => frag.append(card(c, i)));
+  $('#grid').replaceChildren(frag);
+}
+
+function card(c, i) {
+  const b = el('button', 'card'); b.type = 'button';
+  const t = el('div', 'thumb');
+  let media, raf, bar;
+  if (c.video) {
+    media = el('video'); media.muted = true; media.playsInline = true; media.preload = 'metadata';
+    media.src = c.src + '#t=0.1';
+    const dur = el('span', 'dur'); dur.hidden = true;
+    media.addEventListener('loadedmetadata', () => { if (isFinite(media.duration)) { dur.textContent = fmt(media.duration); dur.hidden = false; } });
+    bar = el('div', 'prog');
+    t.append(media, dur, bar);
+  } else {
+    media = el('img'); media.src = c.src; media.loading = 'lazy'; media.alt = c.title; t.append(media);
+  }
+  b.addEventListener('pointermove', e => {
+    if (e.pointerType === 'touch') return;
+    const r = t.getBoundingClientRect();
+    const px = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+    const py = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
+    t.style.setProperty('--ry', (px - .5) * 10 + 'deg');
+    t.style.setProperty('--rx', (.5 - py) * 8 + 'deg');
+    t.style.setProperty('--mx', px * 100 + '%');
+    t.style.setProperty('--my', py * 100 + '%');
+    if (c.video && media.duration) {
+      bar.style.transform = `scaleX(${px})`;
+      cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { media.currentTime = px * media.duration; });
+    }
+  });
+  b.addEventListener('pointerenter', () => glow(tint(media)));
+  b.addEventListener('focus', () => glow(tint(media)));
+  const rest = () => {
+    t.style.setProperty('--rx', '0deg'); t.style.setProperty('--ry', '0deg');
+    if (c.video) { bar.style.transform = 'scaleX(0)'; media.currentTime = 0.1; }
+    glow(null);
+  };
+  b.addEventListener('pointerleave', rest);
+  b.addEventListener('blur', () => glow(null));
+  b.append(t, el('p', 'name', c.title));
+  b.onclick = () => open(i, media);
+  return b;
+}
+
+const lb = $('#lb');
+function open(i, thumbMedia) {
+  if (!shown.length) return;
+  current = (i + shown.length) % shown.length;
+  const c = shown[current];
+  let m;
+  if (c.video) { m = el('video'); m.controls = true; m.autoplay = true; m.loop = true; m.playsInline = true; m.src = c.src; }
+  else { m = el('img'); m.src = c.src; m.alt = c.title; }
+  $('#stage').replaceChildren(m);
+  $('#lbTitle').textContent = c.title;
+  $('#prev').hidden = $('#next').hidden = shown.length < 2;
+  if (thumbMedia) glow(tint(thumbMedia));
+  if (!lb.open) lb.showModal();
+  history.replaceState(null, '', '#' + encodeURIComponent(c.rel));
+}
+$('#prev').onclick = () => open(current - 1);
+$('#next').onclick = () => open(current + 1);
+$('#close').onclick = () => lb.close();
+lb.addEventListener('click', e => { if (e.target === lb) lb.close(); });
+lb.addEventListener('close', () => { $('#stage').replaceChildren(); glow(null); history.replaceState(null, '', location.pathname + location.search); });
+document.addEventListener('keydown', e => {
+  if (!lb.open) return;
+  if (e.key === 'ArrowLeft') open(current - 1);
+  if (e.key === 'ArrowRight') open(current + 1);
+});
+
+(async function init() {
+  message('Loading clips…');
+  try {
+    const meta = await getMeta();
+    const paths = await getPaths(meta);
+    clips = paths.filter(p => VIDEO.test(p) || IMAGE.test(p))
+      .sort((a, b) => b.localeCompare(a, undefined, { numeric: true }))
+      .map(rel => {
+        const parts = rel.split('/'), m = meta[rel] || {};
+        return {
+          rel, src: SITE.folder + '/' + enc(rel), video: VIDEO.test(rel),
+          cat: m.category || (parts.length > 1 ? parts[0] : 'Other'),
+          title: m.title || pretty(parts[parts.length - 1])
+        };
+      });
+    if (!clips.length) {
+      message(detectRepo()
+        ? `<strong>No clips yet.</strong><br>Add video files to the <code>${SITE.folder}</code> folder in your repository, then refresh in a minute.`
+        : `<strong>Can't find your repository.</strong><br>Set <code>repo</code> to "username/repo" in the SITE settings at the top of the script.`);
+      return;
+    }
+    buildFilters(); render();
+    const h = decodeURIComponent(location.hash.slice(1));
+    const idx = shown.findIndex(c => c.rel === h);
+    if (idx >= 0) open(idx);
+  } catch (err) {
+    message(`<strong>Couldn't load clips.</strong><br>Check that your repository is public and that <code>repo</code> is correct in the SITE settings.`);
+  }
+})();
+</script>
+</body>
+</html>
