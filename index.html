@@ -45,8 +45,12 @@ dialog::backdrop{background:rgba(0,0,0,.55);backdrop-filter:blur(18px);-webkit-b
 .lb-bar{display:flex;gap:1rem;justify-content:space-between;align-items:center;padding:.9rem 1.1rem}
 .lb-bar h2{margin:0;font-size:1.1rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lb-bar div{display:flex;gap:.4rem;flex-shrink:0}
-.lb-bar .chip{background:var(--glass);border:1px solid var(--edge);padding:.5rem 1rem}
-.lb-bar .chip:hover{background:rgba(255,255,255,.18)}
+.icon{display:grid;place-items:center;width:2.4rem;height:2.4rem;padding:0;border-radius:50%;background:var(--glass);border:1px solid var(--edge);color:var(--ink);cursor:pointer;transition:background .2s,transform .2s}
+.icon[hidden]{display:none}
+.icon:hover{background:rgba(255,255,255,.18);transform:scale(1.06)}
+.icon:active{transform:scale(.94)}
+.icon:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.icon svg{width:1.15rem;height:1.15rem;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 #stage{flex:1;min-height:0;background:#000;display:flex;justify-content:center}
 #stage video,#stage img{width:100%;height:100%;object-fit:contain;display:block}
 @media (prefers-reduced-motion:reduce){.thumb{transition:none;transform:none}#glow{transition:none}dialog{transition:none}}
@@ -64,9 +68,9 @@ dialog::backdrop{background:rgba(0,0,0,.55);backdrop-filter:blur(18px);-webkit-b
   <div class="lb-bar">
     <h2 id="lbTitle"></h2>
     <div>
-      <button class="chip" id="prev">Previous</button>
-      <button class="chip" id="next">Next</button>
-      <button class="chip" id="close">Close</button>
+      <button class="icon" id="prev" type="button" aria-label="Previous clip" title="Previous"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+      <button class="icon" id="next" type="button" aria-label="Next clip" title="Next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+      <button class="icon" id="close" type="button" aria-label="Close player" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     </div>
   </div>
   <div id="stage"></div>
@@ -112,6 +116,8 @@ function tint(m) {
   } catch { return null; }
 }
 const glow = c => $('#glow').style.setProperty('--glow', c || 'rgba(0,0,0,0)');
+const GREY = 'rgb(100,100,106)';
+const glowFor = c => c.video ? GREY : (tint(c.tm) || GREY);
 
 function detectRepo() {
   if (SITE.repo) return SITE.repo;
@@ -196,8 +202,8 @@ function card(c, i) {
       cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { media.currentTime = px * media.duration; });
     }
   });
-  b.addEventListener('pointerenter', () => glow(tint(media)));
-  b.addEventListener('focus', () => glow(tint(media)));
+  b.addEventListener('pointerenter', () => glow(glowFor(c)));
+  b.addEventListener('focus', () => glow(glowFor(c)));
   const rest = () => {
     t.style.setProperty('--rx', '0deg'); t.style.setProperty('--ry', '0deg');
     if (c.video) { bar.style.transform = 'scaleX(0)'; media.currentTime = 0.1; }
@@ -259,7 +265,7 @@ function open(i) {
   $('#stage').replaceChildren(m);
   $('#lbTitle').textContent = c.title;
   $('#prev').hidden = $('#next').hidden = shown.length < 2;
-  if (c.tm) glow(tint(c.tm));
+  glow(glowFor(c));
   if (!wasOpen) {
     lb.showModal();
     if (!REDUCED.matches) {
