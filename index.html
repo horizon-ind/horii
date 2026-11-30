@@ -12,7 +12,8 @@
 html{color-scheme:dark}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh}
 #glow{position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(75% 60% at 50% 0%,var(--glow),transparent 75%);transition:--glow .8s ease}
-.wrap{max-width:1500px;margin:0 auto;padding:clamp(1.25rem,4vw,3rem) clamp(1rem,4vw,3rem) 4rem}
+.wrap{max-width:1500px;min-height:100vh;margin:0 auto;padding:clamp(1.25rem,4vw,3rem) clamp(1rem,4vw,3rem) 1.75rem;display:flex;flex-direction:column}
+footer{margin-top:auto;padding-top:3.5rem;text-align:center;font-size:.8rem;color:var(--mute)}
 .bar{position:sticky;top:max(.75rem,env(safe-area-inset-top));z-index:5;display:flex;justify-content:center;margin-bottom:clamp(1.5rem,4vw,3rem)}
 .bar:empty{display:none}
 .pills{display:inline-flex;flex-wrap:wrap;gap:.25rem;padding:.3rem;background:var(--glass);border:1px solid var(--edge);border-radius:99px;backdrop-filter:blur(28px) saturate(1.5);-webkit-backdrop-filter:blur(28px) saturate(1.5)}
@@ -20,7 +21,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.4 -apple-sys
 .chip:hover{background:rgba(255,255,255,.12)}
 .chip[aria-pressed=true]{background:rgba(255,255,255,.92);color:#111}
 .chip:focus-visible{outline:2px solid #fff;outline-offset:2px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:2.25rem 1.75rem}
+.grid{align-content:start;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:2.25rem 1.75rem}
 .card{all:unset;display:block;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .thumb{--rx:0deg;--ry:0deg;--s:1;position:relative;aspect-ratio:16/9;background:#1b1b1f;border-radius:20px;overflow:hidden;outline:1px solid rgba(255,255,255,.1);outline-offset:-1px;transform:perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)) scale(var(--s));transition:transform .18s ease-out,box-shadow .35s ease;box-shadow:0 8px 24px rgba(0,0,0,.35)}
 .thumb video,.thumb img{width:100%;height:100%;object-fit:cover;display:block}
@@ -30,12 +31,14 @@ body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.4 -apple-sys
 .card:focus-visible .thumb{box-shadow:0 0 0 3px rgba(255,255,255,.9),0 30px 60px rgba(0,0,0,.6)}
 .prog{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.9);transform:scaleX(0);transform-origin:left}
 .dur{position:absolute;right:.6rem;top:.6rem;padding:.2rem .55rem;font-size:.75rem;font-weight:600;background:rgba(20,20,24,.5);border:1px solid var(--edge);border-radius:99px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-.name{margin:.85rem .25rem 0;font-weight:600;font-size:.95rem;color:var(--mute);transition:color .25s}
+.meta{display:flex;align-items:center;justify-content:space-between;gap:.75rem;margin:.85rem .25rem 0}
+.name{margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;font-size:.95rem;color:var(--mute);transition:color .25s}
+.tag{--h:220;flex-shrink:0;padding:.15rem .55rem;font-size:.72rem;font-weight:600;line-height:1.3;color:hsl(var(--h) 85% 74%);background:hsl(var(--h) 70% 55% / .16);border:1px solid hsl(var(--h) 70% 62% / .3);border-radius:99px}
 .card:hover .name,.card:focus-visible .name{color:var(--ink)}
 .msg{grid-column:1/-1;padding:4rem 0;text-align:center;color:var(--mute);margin:0 auto;max-width:52ch}
 .msg strong{color:var(--ink)}
 .msg code{background:var(--glass);padding:.1rem .4rem;border-radius:6px}
-dialog{border:1px solid var(--edge);padding:0;background:rgba(30,30,34,.72);backdrop-filter:blur(40px) saturate(1.5);-webkit-backdrop-filter:blur(40px) saturate(1.5);color:var(--ink);width:min(96vw,1200px);max-height:96vh;border-radius:24px;overflow:hidden;box-shadow:0 40px 100px rgba(0,0,0,.6)}
+dialog{border:1px solid var(--edge);padding:0;background:rgba(30,30,34,.72);backdrop-filter:blur(40px) saturate(1.5);-webkit-backdrop-filter:blur(40px) saturate(1.5);color:var(--ink);width:min(96vw,900px);max-width:96vw;max-height:96vh;transition:width .35s cubic-bezier(.2,.8,.2,1);border-radius:24px;overflow:hidden;box-shadow:0 40px 100px rgba(0,0,0,.6)}
 dialog::backdrop{background:rgba(0,0,0,.55);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
 .lb-bar{display:flex;gap:1rem;justify-content:space-between;align-items:center;padding:.9rem 1.1rem}
 .lb-bar h2{margin:0;font-size:1.1rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -43,8 +46,8 @@ dialog::backdrop{background:rgba(0,0,0,.55);backdrop-filter:blur(18px);-webkit-b
 .lb-bar .chip{background:var(--glass);border:1px solid var(--edge);padding:.5rem 1rem}
 .lb-bar .chip:hover{background:rgba(255,255,255,.18)}
 #stage{background:#000;display:flex;justify-content:center}
-#stage video,#stage img{max-width:100%;max-height:78vh;display:block}
-@media (prefers-reduced-motion:reduce){.thumb{transition:none;transform:none}#glow{transition:none}}
+#stage video,#stage img{width:100%;height:auto;max-height:calc(96vh - 64px);object-fit:contain;display:block}
+@media (prefers-reduced-motion:reduce){.thumb{transition:none;transform:none}#glow{transition:none}dialog{transition:none}}
 </style>
 </head>
 <body>
@@ -52,6 +55,7 @@ dialog::backdrop{background:rgba(0,0,0,.55);backdrop-filter:blur(18px);-webkit-b
 <div class="wrap">
   <div class="bar" id="bar"></div>
   <main class="grid" id="grid" aria-live="polite"></main>
+  <footer>made by horii</footer>
 </div>
 
 <dialog id="lb" aria-label="Clip player">
@@ -75,7 +79,8 @@ const SITE = {
 };
 /* ------------------------------------------------ */
 
-const VIDEO = /\.(mp4|webm|mov|m4v)$/i, IMAGE = /\.(gif|webp|png|jpe?g)$/i;
+const VIDEO = /\.(mp4|webm|mov|m4v)$/i, IMAGE = /\.(gif|webp|png|jpe?g|avif)$/i;
+const HUES = { mp4: 215, webm: 170, mov: 270, m4v: 245, gif: 325, png: 145, jpg: 30, jpeg: 30, webp: 55, avif: 355 };
 const $ = s => document.querySelector(s);
 const enc = p => p.split('/').map(encodeURIComponent).join('/');
 const pretty = n => n.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ').trim();
@@ -160,11 +165,13 @@ function card(c, i) {
     media = el('video'); media.muted = true; media.playsInline = true; media.preload = 'metadata';
     media.src = c.src + '#t=0.1';
     const dur = el('span', 'dur'); dur.hidden = true;
-    media.addEventListener('loadedmetadata', () => { if (isFinite(media.duration)) { dur.textContent = fmt(media.duration); dur.hidden = false; } });
+    media.addEventListener('loadedmetadata', () => { c.w = media.videoWidth; c.h = media.videoHeight; if (isFinite(media.duration)) { dur.textContent = fmt(media.duration); dur.hidden = false; } });
     bar = el('div', 'prog');
     t.append(media, dur, bar);
   } else {
-    media = el('img'); media.src = c.src; media.loading = 'lazy'; media.alt = c.title; t.append(media);
+    media = el('img'); media.alt = c.title; media.loading = 'lazy';
+    media.addEventListener('load', () => { c.w = media.naturalWidth; c.h = media.naturalHeight; });
+    media.src = c.src; t.append(media);
   }
   b.addEventListener('pointermove', e => {
     if (e.pointerType === 'touch') return;
@@ -189,12 +196,25 @@ function card(c, i) {
   };
   b.addEventListener('pointerleave', rest);
   b.addEventListener('blur', () => glow(null));
-  b.append(t, el('p', 'name', c.title));
+  const meta = el('div', 'meta');
+  const tag = el('span', 'tag', c.ext);
+  tag.style.setProperty('--h', HUES[c.ext] ?? 220);
+  meta.append(el('p', 'name', c.title), tag);
+  b.append(t, meta);
   b.onclick = () => open(i, media);
   return b;
 }
 
 const lb = $('#lb');
+function fit(c) {
+  const w = c.w || 1600, h = c.h || 900;
+  const head = lb.querySelector('.lb-bar').offsetHeight || 62;
+  const maxW = Math.min(innerWidth * .96, 1280), maxH = innerHeight * .96 - head - 2;
+  let s = Math.min(maxW / w, maxH / h);
+  if (!c.video) s = Math.min(s, 2);
+  lb.style.width = Math.round(Math.max(w * s, Math.min(innerWidth * .96, 380)) + 2) + 'px';
+}
+addEventListener('resize', () => { if (lb.open && shown[current]) fit(shown[current]); });
 function open(i, thumbMedia) {
   if (!shown.length) return;
   current = (i + shown.length) % shown.length;
@@ -202,6 +222,11 @@ function open(i, thumbMedia) {
   let m;
   if (c.video) { m = el('video'); m.controls = true; m.autoplay = true; m.loop = true; m.playsInline = true; m.src = c.src; }
   else { m = el('img'); m.src = c.src; m.alt = c.title; }
+  m.addEventListener(c.video ? 'loadedmetadata' : 'load', () => {
+    c.w = m.videoWidth || m.naturalWidth; c.h = m.videoHeight || m.naturalHeight;
+    if (shown[current] === c) fit(c);
+  });
+  fit(c);
   $('#stage').replaceChildren(m);
   $('#lbTitle').textContent = c.title;
   $('#prev').hidden = $('#next').hidden = shown.length < 2;
@@ -230,7 +255,7 @@ document.addEventListener('keydown', e => {
       .map(rel => {
         const parts = rel.split('/'), m = meta[rel] || {};
         return {
-          rel, src: SITE.folder + '/' + enc(rel), video: VIDEO.test(rel),
+          rel, src: SITE.folder + '/' + enc(rel), video: VIDEO.test(rel), ext: rel.split('.').pop().toLowerCase(),
           cat: m.category || (parts.length > 1 ? parts[0] : 'Other'),
           title: m.title || pretty(parts[parts.length - 1])
         };
