@@ -159,7 +159,7 @@ html{touch-action:manipulation}
   <div class="lb-bar">
     <h2 id="lbTitle"></h2>
     <div>
-      <button class="copy" id="copy" type="button" title="Copy a direct link to this file (for Discord)" aria-live="polite">Copy link</button>
+      <button class="copy" id="copy" type="button" title="Copy a link to share on Discord" aria-live="polite">Copy link</button>
       <button class="icon" id="close" type="button" aria-label="Close player" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     </div>
   </div>
@@ -618,7 +618,8 @@ $('#zin').onclick = () => viewerApi()?.zin();
 $('#zout').onclick = () => viewerApi()?.zout();
 $('#zlabel').onclick = () => viewerApi()?.reset();
 
-/* ---------- copy link: the address of the file itself, so Discord can show or play it ---------- */
+/* ---------- copy link: the clip's card page (built by .github/workflows/pages.yml) for Discord ---------- */
+const CARD = /\.(mp4|webm|mov|gif|webp|png|jpe?g|avif)$/i; /* other types copy the file itself */
 const copyBtn = $('#copy');
 let copyTimer = 0;
 const copyLabel = text => {
@@ -637,7 +638,7 @@ async function copyText(text) {
 }
 copyBtn.onclick = async () => {
   const c = shown[current]; if (!c) return;
-  const ok = await copyText(new URL(c.src, location.href).href);
+  const ok = await copyText(new URL(CARD.test(c.rel) ? 'v/' + enc(c.rel) + '.html' : c.src, location.href).href);
   copyLabel(ok ? 'Copied!' : 'Copy failed');
 };
 
