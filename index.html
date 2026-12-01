@@ -58,6 +58,10 @@ dialog::backdrop{background:rgba(0,0,0,.55);backdrop-filter:blur(18px);-webkit-b
 .lb-bar{display:flex;gap:1rem;justify-content:space-between;align-items:center;padding:.9rem 1.1rem}
 .lb-bar h2{margin:0;font-size:1.1rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lb-bar div{display:flex;gap:.4rem;flex-shrink:0}
+.copy{height:2.4rem;min-width:6.8rem;padding:0 1rem;border-radius:99px;background:var(--glass);border:1px solid var(--edge);color:var(--ink);font-family:inherit;font-size:.85rem;font-weight:600;line-height:1;white-space:nowrap;cursor:pointer;transition:background .2s}
+.copy[hidden]{display:none}
+.copy:hover{background:rgba(255,255,255,.18)}
+.copy:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .icon{display:grid;place-items:center;width:2.4rem;height:2.4rem;padding:0;border-radius:50%;background:var(--glass);border:1px solid var(--edge);color:var(--ink);cursor:pointer;transition:background .2s,transform .2s}
 .icon[hidden]{display:none}
 .icon:hover{background:rgba(255,255,255,.18);transform:scale(1.06)}
@@ -111,7 +115,7 @@ dialog::backdrop{background:rgba(0,0,0,.55);backdrop-filter:blur(18px);-webkit-b
 body:has(dialog[open]){overflow:hidden}
 html{touch-action:manipulation}
 @media (hover:none){.vtrack{display:none}}
-@media (pointer:coarse){.icon,.cb{width:2.75rem;height:2.75rem}.field input{font-size:1rem}.knob{transform:scale(1)}}
+@media (pointer:coarse){.copy{height:2.75rem}.icon,.cb{width:2.75rem;height:2.75rem}.field input{font-size:1rem}.knob{transform:scale(1)}}
 @media (max-width:560px){
   .bar{position:static}
   .pills{max-width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.pills::-webkit-scrollbar{display:none}.pills .chip{flex:none}
@@ -155,6 +159,7 @@ html{touch-action:manipulation}
   <div class="lb-bar">
     <h2 id="lbTitle"></h2>
     <div>
+      <button class="copy" id="copy" type="button" title="Copy a direct link to this file (for Discord)" aria-live="polite">Copy link</button>
       <button class="icon" id="close" type="button" aria-label="Close player" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     </div>
   </div>
@@ -613,6 +618,29 @@ $('#zin').onclick = () => viewerApi()?.zin();
 $('#zout').onclick = () => viewerApi()?.zout();
 $('#zlabel').onclick = () => viewerApi()?.reset();
 
+/* ---------- copy link: the address of the file itself, so Discord can show or play it ---------- */
+const copyBtn = $('#copy');
+let copyTimer = 0;
+const copyLabel = text => {
+  clearTimeout(copyTimer); copyBtn.textContent = text;
+  if (text !== 'Copy link') copyTimer = setTimeout(() => copyLabel('Copy link'), 1800);
+};
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch {}
+  /* older browsers: copy from a temporary text box (inside the dialog so it can be selected) */
+  const box = el('textarea'); box.value = text; box.readOnly = true;
+  box.style.cssText = 'position:fixed;opacity:0;-webkit-user-select:text;user-select:text';
+  lb.append(box); box.select(); box.setSelectionRange(0, text.length);
+  let ok = false; try { ok = document.execCommand('copy'); } catch {}
+  box.remove(); copyBtn.focus();
+  return ok;
+}
+copyBtn.onclick = async () => {
+  const c = shown[current]; if (!c) return;
+  const ok = await copyText(new URL(c.src, location.href).href);
+  copyLabel(ok ? 'Copied!' : 'Copy failed');
+};
+
 function open(i) {
   if (!shown.length || closing) return;
   const wasOpen = lb.open;
@@ -633,6 +661,8 @@ function open(i) {
   fit(c);
   $('#stage').replaceChildren(holder);
   $('#lbTitle').textContent = c.title;
+  copyBtn.hidden = LOCAL || c.src.startsWith('blob:'); /* local previews have no shareable address */
+  copyLabel('Copy link');
   const multi = shown.length > 1;
   $('#pprev').hidden = $('#pnext').hidden = !multi;
   pill.querySelectorAll('.sep').forEach(x => x.hidden = !multi);
