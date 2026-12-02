@@ -34,7 +34,7 @@ jobs:
 
           # ---- things you can change ----
           NAME = "horii"          # shown at the bottom of the card
-          ACCENT = 0x80848E       # colour of the stripe on the left of the card
+          ACCENT = 0x41444B       # colour of the stripe on the left of the card (closer to 0x000000 = darker)
           FOLDER = "clips"        # same folder as in index.html
           # -------------------------------
 
@@ -64,8 +64,10 @@ jobs:
               media = f"{base}/{enc(FOLDER)}/{enc(rel)}"
               page = f"{base}/v/{enc(rel)}.html"
 
+              gallery = f"{base}/#{quote(rel, safe='')}"   # opens this clip in your gallery
               card = {"component": {"type": 17, "accent_color": ACCENT, "components": [
-                  {"type": 10, "content": f"**{md(title)}**"},
+                  {"type": 9, "components": [{"type": 10, "content": f"**{md(title)}**"}],
+                   "accessory": {"type": 2, "style": 5, "label": "Open", "url": gallery}},
                   {"type": 12, "items": [{"media": {"url": media}}]},
                   {"type": 10, "content": f"-# {md(NAME)}"},
               ]}}
