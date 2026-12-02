@@ -58,10 +58,6 @@ dialog::backdrop{background:rgba(0,0,0,.55);backdrop-filter:blur(18px);-webkit-b
 .lb-bar{display:flex;gap:1rem;justify-content:space-between;align-items:center;padding:.9rem 1.1rem}
 .lb-bar h2{margin:0;font-size:1.1rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lb-bar div{display:flex;gap:.4rem;flex-shrink:0}
-.copy{height:2.4rem;min-width:6.8rem;padding:0 1rem;border-radius:99px;background:var(--glass);border:1px solid var(--edge);color:var(--ink);font-family:inherit;font-size:.85rem;font-weight:600;line-height:1;white-space:nowrap;cursor:pointer;transition:background .2s}
-.copy[hidden]{display:none}
-.copy:hover{background:rgba(255,255,255,.18)}
-.copy:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .icon{display:grid;place-items:center;width:2.4rem;height:2.4rem;padding:0;border-radius:50%;background:var(--glass);border:1px solid var(--edge);color:var(--ink);cursor:pointer;transition:background .2s,transform .2s}
 .icon[hidden]{display:none}
 .icon:hover{background:rgba(255,255,255,.18);transform:scale(1.06)}
@@ -115,7 +111,7 @@ dialog::backdrop{background:rgba(0,0,0,.55);backdrop-filter:blur(18px);-webkit-b
 body:has(dialog[open]){overflow:hidden}
 html{touch-action:manipulation}
 @media (hover:none){.vtrack{display:none}}
-@media (pointer:coarse){.copy{height:2.75rem}.icon,.cb{width:2.75rem;height:2.75rem}.field input{font-size:1rem}.knob{transform:scale(1)}}
+@media (pointer:coarse){.icon,.cb{width:2.75rem;height:2.75rem}.field input{font-size:1rem}.knob{transform:scale(1)}}
 @media (max-width:560px){
   .bar{position:static}
   .pills{max-width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.pills::-webkit-scrollbar{display:none}.pills .chip{flex:none}
@@ -145,6 +141,22 @@ html{touch-action:manipulation}
 .pill.zoomable .zgi{opacity:1;visibility:visible;transform:none;transition-delay:0s}
 .zgi .icon:focus-visible,.zgi .pct:focus-visible{outline-offset:-2px}
 @media (pointer:coarse){.pct{height:2.75rem}}
+
+/* copy link icon: link morphs into a check */
+#copy{transition:background .2s,transform .2s,color .25s,border-color .25s}
+#copy .i-link,#copy .i-check{transform-box:fill-box;transform-origin:center;transition:opacity .25s,transform .45s cubic-bezier(.2,.8,.2,1),stroke-dashoffset .4s ease .1s}
+#copy .i-check{opacity:0;stroke-dasharray:24;stroke-dashoffset:24;transform:scale(.6)}
+#copy.done{color:#8ee6a8;border-color:rgba(142,230,168,.45);background:rgba(142,230,168,.14);animation:pop .5s cubic-bezier(.2,.8,.2,1)}
+#copy.done .i-link{opacity:0;transform:scale(.5) rotate(-40deg)}
+#copy.done .i-check{opacity:1;stroke-dashoffset:0;transform:none}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.18)}100%{transform:scale(1)}}
+/* "copied" popup near the bottom of the screen */
+.toast{inset:auto 0 calc(5.9rem + env(safe-area-inset-bottom,0px)) 0;width:max-content;max-width:calc(100vw - 2rem);margin:0 auto;padding:.7rem 1.15rem .7rem .9rem;gap:.55rem;align-items:center;overflow:visible;color:var(--ink);font-size:.9rem;font-weight:600;line-height:1.2;background:rgba(30,30,34,.72);border:1px solid var(--edge);border-radius:99px;backdrop-filter:blur(28px) saturate(1.5);-webkit-backdrop-filter:blur(28px) saturate(1.5);box-shadow:0 14px 40px rgba(0,0,0,.5)}
+.toast:popover-open,.toast.inline:not([hidden]){display:flex}
+.toast.inline{position:absolute}
+.toast svg{width:1.15rem;height:1.15rem;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.toast .ok{color:#8ee6a8}.toast .bad{color:#ff9b9b}
+@media (prefers-reduced-motion:reduce){#copy .i-link,#copy .i-check{transition:none}#copy.done{animation:none}}
 </style>
 </head>
 <body>
@@ -159,7 +171,7 @@ html{touch-action:manipulation}
   <div class="lb-bar">
     <h2 id="lbTitle"></h2>
     <div>
-      <button class="copy" id="copy" type="button" title="Copy a link to share on Discord" aria-live="polite">Copy link</button>
+      <button class="icon" id="copy" type="button" aria-label="Copy link" title="Copy link to share"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="i-link"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"/><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/></g><path class="i-check" d="m5 12.5 4.5 4.5L19 7.5"/></svg></button>
       <button class="icon" id="close" type="button" aria-label="Close player" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     </div>
   </div>
@@ -177,6 +189,7 @@ html{touch-action:manipulation}
     </div></div>
     <button class="icon" id="pnext" type="button" aria-label="Next clip" title="Next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
   </div>
+  <div class="toast" id="toast" popover="manual" role="status" aria-live="polite"></div>
 </dialog>
 
 <script>
@@ -537,7 +550,7 @@ function buildPlayer(v) {
     box.classList.remove('idle'); clearTimeout(hideT);
     if (!v.paused) hideT = setTimeout(() => {
       if (!dragging && !(matchMedia('(hover:hover)').matches && ctl.matches(':hover'))) box.classList.add('idle');
-    }, 2600);
+    }, 870);
   };
   const paintPlay = () => { const p = v.paused; pp.innerHTML = svg(p ? 'play' : 'pause'); pp.setAttribute('aria-label', p ? 'Play' : 'Pause'); big.innerHTML = svg('play'); box.classList.toggle('paused', p); };
   const paintVol = () => {
@@ -620,12 +633,29 @@ $('#zlabel').onclick = () => viewerApi()?.reset();
 
 /* ---------- copy link: the clip's card page (built by .github/workflows/pages.yml) for Discord ---------- */
 const CARD = /\.(mp4|webm|mov|gif|webp|png|jpe?g|avif)$/i; /* other types copy the file itself */
-const copyBtn = $('#copy');
-let copyTimer = 0;
-const copyLabel = text => {
-  clearTimeout(copyTimer); copyBtn.textContent = text;
-  if (text !== 'Copy link') copyTimer = setTimeout(() => copyLabel('Copy link'), 1800);
-};
+const copyBtn = $('#copy'), toast = $('#toast');
+let copyTimer = 0, toastTimer = 0, toastAnim = null;
+const copyIdle = () => { clearTimeout(copyTimer); copyBtn.classList.remove('done'); };
+const TOAST_OK = '<svg class="ok" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
+const TOAST_BAD = '<svg class="bad" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8v5M12 16.5v.01"/><circle cx="12" cy="12" r="9"/></svg>';
+if (!HAS_POP) { toast.classList.add('inline'); toast.hidden = true; }
+const toastOpen = () => HAS_POP ? toast.matches(':popover-open') : !toast.hidden;
+function showToast(text, ok = true) {
+  clearTimeout(toastTimer); toastAnim && toastAnim.cancel();
+  toast.innerHTML = (ok ? TOAST_OK : TOAST_BAD) + '<span></span>'; toast.lastChild.textContent = text;
+  const fresh = !toastOpen();
+  if (HAS_POP) { if (fresh) toast.showPopover(); } else toast.hidden = false;
+  if (!REDUCED.matches) toastAnim = toast.animate([{ opacity: 0, transform: 'translateY(16px) scale(.94)' }, { opacity: 1, transform: 'none' }], { duration: fresh ? 380 : 220, easing: EASE });
+  toastTimer = setTimeout(() => hideToast(), 2000);
+}
+function hideToast(instant) {
+  clearTimeout(toastTimer); toastAnim && toastAnim.cancel(); toastAnim = null;
+  if (!toastOpen()) return;
+  const done = () => { toastAnim = null; if (HAS_POP) { if (toast.matches(':popover-open')) toast.hidePopover(); } else toast.hidden = true; };
+  if (instant === true || REDUCED.matches) return done();
+  toastAnim = toast.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(10px) scale(.96)' }], { duration: 260, easing: 'ease-in', fill: 'forwards' });
+  toastAnim.onfinish = done;
+}
 async function copyText(text) {
   try { await navigator.clipboard.writeText(text); return true; } catch {}
   /* older browsers: copy from a temporary text box (inside the dialog so it can be selected) */
@@ -639,7 +669,9 @@ async function copyText(text) {
 copyBtn.onclick = async () => {
   const c = shown[current]; if (!c) return;
   const ok = await copyText(new URL(CARD.test(c.rel) ? 'v/' + enc(c.rel) + '.html' : c.src, location.href).href);
-  copyLabel(ok ? 'Copied!' : 'Copy failed');
+  clearTimeout(copyTimer); copyBtn.classList.remove('done');
+  if (ok) { void copyBtn.offsetWidth; copyBtn.classList.add('done'); copyTimer = setTimeout(copyIdle, 1800); }
+  showToast(ok ? 'Copied to clipboard' : 'Couldn’t copy the link', ok);
 };
 
 function open(i) {
@@ -663,7 +695,7 @@ function open(i) {
   $('#stage').replaceChildren(holder);
   $('#lbTitle').textContent = c.title;
   copyBtn.hidden = LOCAL || c.src.startsWith('blob:'); /* local previews have no shareable address */
-  copyLabel('Copy link');
+  copyIdle();
   const multi = shown.length > 1;
   $('#pprev').hidden = $('#pnext').hidden = !multi;
   pill.querySelectorAll('.sep').forEach(x => x.hidden = !multi);
@@ -703,7 +735,7 @@ async function closeLb() {
 $('#close').onclick = closeLb;
 lb.addEventListener('click', e => { if (e.target === lb) closeLb(); });
 lb.addEventListener('cancel', e => { e.preventDefault(); closeLb(); });
-lb.addEventListener('close', () => { hidePill(); $('#stage').replaceChildren(); glow(null); history.replaceState(null, '', location.pathname + location.search); });
+lb.addEventListener('close', () => { hidePill(); hideToast(true); copyIdle(); $('#stage').replaceChildren(); glow(null); history.replaceState(null, '', location.pathname + location.search); });
 document.addEventListener('keydown', e => {
   if (!lb.open || e.ctrlKey || e.metaKey || e.altKey) return;
   const api = $('#stage .player')?.api, k = e.key.toLowerCase();
