@@ -162,7 +162,6 @@ html{touch-action:manipulation}
 .thumb video,.thumb img{transition:filter .6s ease,transform .7s cubic-bezier(.2,.8,.2,1)}
 .card.spoiler .thumb video,.card.spoiler .thumb img{filter:blur(28px) saturate(1.15) brightness(.75);transform:scale(1.25)}
 .card.spoiler .dur,.card.spoiler .prog{display:none}
-.card.spoiler .name{font-style:italic}
 .sp{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;transition:opacity .4s ease,transform .5s cubic-bezier(.2,.8,.2,1)}
 .card:not(.spoiler) .sp{opacity:0;transform:scale(.85)}
 .sp span,.sp-pill{display:inline-flex;align-items:center;gap:.5rem;padding:.55rem 1rem;border-radius:99px;font-weight:600;font-size:.85rem;color:#fff;background:rgba(20,20,24,.55);border:1px solid var(--edge);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
@@ -173,10 +172,16 @@ html{touch-action:manipulation}
 .sp-pill b{font-size:1rem}.sp-pill small{font-size:.78rem;font-weight:500;color:rgba(255,255,255,.7)}
 .scover:hover .sp-pill{transform:scale(1.05)}
 @media (prefers-reduced-motion:reduce){.thumb video,.thumb img,.sp,.sp-pill{transition:none}}
+
+/* soft blur along the top edge once the page is scrolled */
+#topblur{position:fixed;top:0;left:0;right:0;z-index:4;height:calc(4.5rem + env(safe-area-inset-top,0px));pointer-events:none;opacity:0;transition:opacity .4s ease;backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);-webkit-mask-image:linear-gradient(#000 25%,transparent);mask-image:linear-gradient(#000 25%,transparent)}
+#topblur.on{opacity:1}
+@media (prefers-reduced-motion:reduce){#topblur{transition:none}}
 </style>
 </head>
 <body>
 <div id="glow"></div>
+<div id="topblur" aria-hidden="true"></div>
 <div class="wrap">
   <div class="bar" id="bar"></div>
   <main class="grid" id="grid" aria-live="polite"></main>
@@ -273,7 +278,7 @@ const EYE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18"/><
 function reveal(c) {
   if (c.revealed) return;
   c.revealed = true;
-  if (c.el) { c.el.classList.remove('spoiler'); c.nameEl.textContent = c.title; }
+  if (c.el) c.el.classList.remove('spoiler');
 }
 
 function detectRepo() {
@@ -355,7 +360,7 @@ function buildBar() {
 
 function render(animate = true) {
   shown = clips.filter(c => (filter === 'All' || c.cat === filter) && (typeF === 'all' || c.ext === typeF) &&
-    (!query || (hidden(c) ? 'spoiler' : c.title + ' ' + c.rel).toLowerCase().includes(query)));
+    (!query || (c.title + ' ' + c.rel).toLowerCase().includes(query)));
   shown.sort(SORTS[sortBy]);
   if (!shown.length) { message('<strong>No clips match.</strong>'); return; }
   const frag = document.createDocumentFragment();
@@ -409,7 +414,7 @@ function card(c, i) {
   const meta = el('div', 'meta');
   const tag = el('span', 'tag', '.' + c.ext);
   tag.style.setProperty('--h', HUES[c.ext] ?? 220);
-  const nameEl = el('p', 'name', hidden(c) ? 'Spoiler' : c.title);
+  const nameEl = el('p', 'name', c.title);
   meta.append(nameEl, tag);
   b.append(t, meta);
   c.t = t; c.tm = media; c.el = b; c.nameEl = nameEl;
@@ -736,7 +741,7 @@ function open(i) {
   if (!c.video) { holder.addEventListener('zoom', e => paintZoom(e.detail)); paintZoom(1); }
   fit(c);
   $('#stage').replaceChildren(holder);
-  $('#lbTitle').textContent = hidden(c) ? 'Spoiler' : c.title;
+  $('#lbTitle').textContent = c.title;
   copyBtn.hidden = LOCAL || c.src.startsWith('blob:'); /* local previews have no shareable address */
   copyIdle();
   const multi = shown.length > 1;
@@ -811,6 +816,35 @@ if (LOCAL) {
     buildBar(); render();
   });
 }
+
+/* Lenis-style smooth scrolling: wheel input eases toward its target. The browser's own
+   scrollbar is kept, and touch screens keep their native scrolling. */
+(() => {
+  const topblur = $('#topblur');
+  const mark = () => topblur.classList.toggle('on', scrollY > 6);
+  addEventListener('scroll', mark, { passive: true }); mark();
+  if (REDUCED.matches) return;
+  const LERP = .1; /* lower = floatier */
+  let target = 0, cur = 0, raf = 0, last = 0;
+  const limit = () => Math.max(0, document.documentElement.scrollHeight - innerHeight);
+  const stop = () => { cancelAnimationFrame(raf); raf = 0; };
+  const tick = t => {
+    const dt = Math.min(64, t - last) || 16.7; last = t;
+    cur += (target - cur) * (1 - Math.pow(1 - LERP, dt / 16.7));
+    if (Math.abs(target - cur) < .1) { cur = target; scrollTo(0, cur); raf = 0; return; }
+    scrollTo(0, cur); raf = requestAnimationFrame(tick);
+  };
+  addEventListener('wheel', e => {
+    if (e.defaultPrevented || e.ctrlKey || lb.open || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    e.preventDefault();
+    const dy = e.deltaMode === 1 ? e.deltaY * 40 : e.deltaMode === 2 ? e.deltaY * innerHeight : e.deltaY;
+    if (!raf) { cur = scrollY; target = scrollY; last = performance.now(); }
+    target = Math.max(0, Math.min(limit(), target + dy));
+    if (!raf) raf = requestAnimationFrame(tick);
+  }, { passive: false });
+  /* keyboard, scrollbar drags and touches take over from the animation */
+  ['keydown', 'pointerdown'].forEach(t => addEventListener(t, stop, true));
+})();
 
 (async function init() {
   message('Loading data...');
