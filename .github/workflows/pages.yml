@@ -38,7 +38,7 @@ jobs:
           FOLDER = "clips"        # same folder as in index.html
           # -------------------------------
 
-          SPOILER = re.compile(r"^spoiler[-_ ]+", re.I)   # a "spoiler_" file name prefix is ignored
+          TAGS = re.compile(r"^(?:[sf]_)+", re.I)   # s_ (spoiler) and f_ (folder only) file name prefixes are ignored in titles
 
           VIDEO = {"mp4": "video/mp4", "webm": "video/webm", "mov": "video/quicktime"}
           IMAGE = {"gif", "webp", "png", "jpg", "jpeg", "avif"}
@@ -61,19 +61,10 @@ jobs:
                   continue
               rel = f.relative_to(FOLDER).as_posix()
               info = meta.get(rel) or {}
-              title = info.get("title") or re.sub(r"[-_]+", " ", SPOILER.sub("", f.stem)).strip() or re.sub(r"[-_]+", " ", f.stem).strip() or f.name
+              title = info.get("title") or re.sub(r"[-_]+", " ", TAGS.sub("", f.stem)).strip() or re.sub(r"[-_]+", " ", f.stem).strip() or f.name
               title = title[:150]
               media = f"{base}/{enc(FOLDER)}/{enc(rel)}"
-              if SPOILER.match(f.name) and SPOILER.sub("", f.name):
-                  # Discord treats a file called SPOILER_x as a spoiler (blurred), so the embed
-                  # uses a copy of the file without the prefix; your original file is untouched
-                  clean = f"{rel.rsplit('/', 1)[0] + '/' if '/' in rel else ''}{SPOILER.sub('', f.name)}"
-                  dest = out / "e" / clean
-                  if not dest.exists() and not (Path(FOLDER) / clean).exists():
-                      dest.parent.mkdir(parents=True, exist_ok=True)
-                      shutil.copyfile(f, dest)
-                      media = f"{base}/e/{enc(clean)}"
-              page = f"{base}/v/{enc(rel)}.html"
+              page =f"{base}/v/{enc(rel)}.html"
 
               gallery = f"{base}/#{quote(rel, safe='')}"   # opens this clip in your gallery
               card = {"component": {"type": 17, "accent_color": ACCENT, "components": [
