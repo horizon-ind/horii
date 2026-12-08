@@ -5,9 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <title>horii</title>
+<!-- link preview (Discord, messaging apps, search): title, description and the colour of the stripe on Discord -->
+<meta name="description" content="A small, personal gallery for videos and images, hosted on GitHub Pages.">
+<meta name="theme-color" content="#41444B">
+<meta property="og:type" content="website">
+<meta property="og:title" content="horii">
+<meta property="og:description" content="A small, personal gallery for videos and images, hosted on GitHub Pages.">
+<meta name="twitter:card" content="summary">
 <style>
 @property --glow{syntax:'<color>';inherits:false;initial-value:rgba(0,0,0,0)}
-:root{--bg:#0c0c0e;--ink:#f5f5f7;--mute:rgba(245,245,247,.55);--glass:rgba(255,255,255,.08);--edge:rgba(255,255,255,.14)}
+:root{--bg:#0c0c0e;--ink:#f5f5f7;--mute:rgba(245,245,247,.55);--glass:rgba(255,255,255,.08);--edge:rgba(255,255,255,.14);--ch:2.2rem}
 *{box-sizing:border-box}
 :focus,:focus-visible{outline:none}
 html{color-scheme:dark;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.26) var(--bg)}
@@ -22,18 +29,18 @@ body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;margin
 footer{margin-top:auto;padding-top:3.5rem;text-align:center;font-size:.8rem;color:var(--mute)}
 .bar{position:sticky;top:max(.75rem,env(safe-area-inset-top));z-index:5;display:flex;flex-wrap:wrap;justify-content:center;gap:.6rem;margin-bottom:clamp(1.5rem,4vw,3rem)}
 .bar:empty{display:none}
-.pills,.tools{display:inline-flex;flex-wrap:wrap;align-items:center;gap:.25rem;padding:.3rem;background:var(--glass);border:1px solid var(--edge);border-radius:99px;backdrop-filter:blur(28px) saturate(1.5);-webkit-backdrop-filter:blur(28px) saturate(1.5)}
+.pills,.tools{display:inline-flex;flex-wrap:wrap;align-items:center;gap:.3rem;padding:calc(.3rem - 1px);background:var(--glass);border:1px solid var(--edge);border-radius:99px;backdrop-filter:blur(28px) saturate(1.5);-webkit-backdrop-filter:blur(28px) saturate(1.5)}
 .chip{font:600 .9rem/1 inherit;font-family:inherit;color:var(--ink);background:transparent;border:0;border-radius:99px;padding:.6rem 1.1rem;cursor:pointer;transition:background .2s,color .2s}
 .chip:hover{background:rgba(255,255,255,.12)}
 .chip[aria-pressed=true]{background:rgba(255,255,255,.92);color:#111}
 .field{position:relative;display:flex;align-items:center}
 .field svg{position:absolute;left:.85rem;width:1rem;height:1rem;fill:none;stroke:var(--mute);stroke-width:2.2;stroke-linecap:round;pointer-events:none}
 .field input,.sel{font:600 .9rem/1 inherit;font-family:inherit;color:var(--ink);background-color:rgba(255,255,255,.06);border:0;border-radius:99px;outline:none;transition:background-color .2s,width .3s cubic-bezier(.2,.8,.2,1)}
-.field input{-webkit-appearance:none;appearance:none;-webkit-user-select:text;user-select:text;width:8.5rem;padding:.6rem 1rem .6rem 2.4rem}
+.field input{-webkit-appearance:none;appearance:none;-webkit-user-select:text;user-select:text;width:8.5rem;height:var(--ch);padding:0 1rem 0 2.4rem;box-sizing:border-box}
 .field input:focus{width:11rem;background-color:rgba(255,255,255,.12)}
 .field input::placeholder{color:var(--mute)}
 .field input::-webkit-search-cancel-button{display:none}
-.sel{-webkit-appearance:none;appearance:none;cursor:pointer;text-align:left;white-space:nowrap;padding:.6rem 2.2rem .6rem 1rem;background-repeat:no-repeat;background-position:right .75rem center;background-size:1rem;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f5f5f7' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")}
+.sel{-webkit-appearance:none;appearance:none;cursor:pointer;text-align:left;white-space:nowrap;height:var(--ch);padding:0 2.2rem 0 1rem;background-repeat:no-repeat;background-position:right .75rem center;background-size:1rem;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f5f5f7' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")}
 .sel:hover,.field input:hover{background-color:rgba(255,255,255,.12)}
 .sel option{background:#1c1c20;color:#f5f5f7}
 
@@ -119,7 +126,7 @@ html{touch-action:manipulation}
 @media (max-width:560px){
   .bar{position:static}
   .pills{max-width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.pills::-webkit-scrollbar{display:none}.pills .chip{flex:none}
-  .tools{display:flex;width:100%;gap:.4rem;padding:.4rem;border-radius:24px}.field{flex:1 1 100%}.field input,.field input:focus{width:100%}
+  .tools{display:flex;width:100%;gap:.4rem;padding:calc(.4rem - 1px);border-radius:24px}.field{flex:1 1 100%}.field input,.field input:focus{width:100%}
   .field input,.sel{border-radius:18px}
   .dd{flex:1;min-width:0}.sel{width:100%}
   .lb-bar{padding:.6rem .75rem}
@@ -217,7 +224,7 @@ body.panel-open .panel{opacity:1;visibility:visible;pointer-events:auto;transfor
 .node.open>.kw{grid-template-rows:1fr}
 .kids{min-height:0;overflow:hidden;visibility:hidden;transition:visibility 0s .35s}
 .node.open>.kw>.kids{visibility:visible;transition-delay:0s}
-.pbtn{width:2.9rem;height:2.9rem;align-self:center;backdrop-filter:blur(28px) saturate(1.5);-webkit-backdrop-filter:blur(28px) saturate(1.5)}
+.pbtn{width:calc(var(--ch) + .6rem);height:calc(var(--ch) + .6rem);align-self:center;backdrop-filter:blur(28px) saturate(1.5);-webkit-backdrop-filter:blur(28px) saturate(1.5)}
 .pbtn[aria-pressed=true]{background:rgba(255,255,255,.2)}
 .crumb{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem;margin:0 0 1.4rem;font-size:.9rem;color:var(--mute)}
 .crumb:empty{display:none}
@@ -250,13 +257,14 @@ body.panel-open .panel{opacity:1;visibility:visible;pointer-events:auto;transfor
 /* phones and small tablets: the folders button floats in the bottom right corner */
 .pbtn .i-fold{display:none}
 @media (max-width:900px){
-  .pbtn{position:fixed;z-index:40;right:calc(1.25rem + env(safe-area-inset-right,0px));bottom:calc(1.25rem + env(safe-area-inset-bottom,0px));width:3.5rem;height:3.5rem;background:rgba(44,44,50,.9);border-color:rgba(255,255,255,.2);box-shadow:0 12px 32px rgba(0,0,0,.55)}
+  .pbtn{position:fixed;z-index:40;right:calc(1.25rem + env(safe-area-inset-right,0px));bottom:calc(1.25rem + env(safe-area-inset-bottom,0px));width:3.5rem;height:3.5rem;box-shadow:0 12px 32px rgba(0,0,0,.55)}
   .pbtn svg{width:1.5rem;height:1.5rem}
   .pbtn .i-side{display:none}
   .pbtn .i-fold{display:inline}
   body:not(.no-panel) .wrap{padding-bottom:calc(5.75rem + env(safe-area-inset-bottom,0px))}
 }
 @media (pointer:coarse){
+  :root{--ch:2.75rem}
   .sel,.field input{min-height:2.75rem}
   .crumb{gap:.1rem}
   .crumb-b{padding:.55rem .6rem}
