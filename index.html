@@ -81,7 +81,14 @@ dialog{border:1px solid var(--edge);padding:0;background:rgba(30,30,34,.72);back
 dialog[open]{display:flex;flex-direction:column}
 dialog::backdrop{background:rgba(0,0,0,.55);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
 .lb-bar{position:absolute;top:0;left:0;right:0;z-index:12;display:flex;gap:1rem;justify-content:space-between;align-items:center;padding:.9rem 1.1rem;pointer-events:none;color:var(--fg);transition:color .45s ease;--fg:#fff;--chip:rgba(20,20,24,.34);--chip-hover:rgba(20,20,24,.52);--chip-edge:rgba(255,255,255,.22);--ts:0 1px 14px rgba(0,0,0,.55);--scrim:rgba(0,0,0,.3)}
-.lb-bar h2{margin:0;font-size:1.1rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--fg);text-shadow:var(--ts);transition:color .45s ease,text-shadow .45s ease}
+/* file name: plain text with a clean layered shadow, no box or band */
+.lb-bar .ttl{position:relative;display:block;flex:0 1 auto;min-width:0;margin-left:.3rem;pointer-events:none;transition:opacity .35s ease,transform .45s cubic-bezier(.2,.8,.2,1)}
+.lb-bar .ttl:has(h2:empty){display:none}
+.lb-bar h2{margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.95rem;font-weight:600;line-height:2.4rem;padding:1.4rem 2.6rem;margin:-1.4rem -2.6rem;color:var(--fg);text-shadow:0 0 3px var(--halo,rgba(0,0,0,.4)),0 1px 12px var(--halo,rgba(0,0,0,.55)),0 2px 30px var(--halo,rgba(0,0,0,.5)),0 0 54px var(--halo,rgba(0,0,0,.35));transition:color .45s ease,text-shadow .45s ease}
+#lb[data-tone=light] .lb-bar{--halo:rgba(255,255,255,.5)}
+/* the name tucks away with the video controls, and while an image is zoomed in */
+#lb:has(.player.idle) .lb-bar .ttl,#lb:has(.viewer.zoomed) .lb-bar .ttl{opacity:0;transform:translateY(-6px)}
+@media (pointer:coarse){.lb-bar h2{line-height:2.75rem}}
 .lb-bar div{display:flex;gap:.4rem;flex-shrink:0}
 .icon{display:grid;place-items:center;width:2.4rem;height:2.4rem;padding:0;border-radius:50%;background:var(--glass);border:1px solid var(--edge);color:var(--ink);cursor:pointer;transition:background .2s,transform .2s}
 .icon[hidden]{display:none}
@@ -289,7 +296,6 @@ body.panel-open .panel{opacity:1;visibility:visible;pointer-events:auto;transfor
 @media (prefers-reduced-motion:reduce){.thumb:not(.loaded)::before{animation:none}}
 
 /* floating title bar: colours follow how bright the picture behind it is */
-.lb-bar::before{content:"";position:absolute;inset:0 0 -1.4rem 0;z-index:-1;pointer-events:none;background:linear-gradient(var(--scrim),transparent)}
 #lb[data-tone=light] .lb-bar{--fg:#101114;--chip:rgba(255,255,255,.5);--chip-hover:rgba(255,255,255,.7);--chip-edge:rgba(0,0,0,.14);--ts:0 1px 14px rgba(255,255,255,.6);--scrim:rgba(255,255,255,.3)}
 .lb-bar .icon{pointer-events:auto;color:var(--fg);background:var(--chip);border-color:var(--chip-edge);backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);transition:background .25s,transform .2s,color .45s,border-color .45s}
 .lb-bar .icon:hover,.lb-bar .icon:focus-visible{background:var(--chip-hover)}
@@ -314,7 +320,7 @@ body.panel-open .panel{opacity:1;visibility:visible;pointer-events:auto;transfor
 
 <dialog id="lb" aria-label="Clip player">
   <div class="lb-bar">
-    <h2 id="lbTitle"></h2>
+    <div class="ttl"><h2 id="lbTitle"></h2></div>
     <div>
       <button class="icon" id="copy" type="button" aria-label="Copy link" title="Copy link to share"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="i-link"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"/><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/></g><path class="i-check" d="m5 12.5 4.5 4.5L19 7.5"/></svg></button>
       <button class="icon" id="close" type="button" aria-label="Close player" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-x" d="M6 6l12 12M18 6 6 18"/></svg></button>
@@ -933,11 +939,13 @@ function startTone(c, m, holder) {
   clearInterval(toneTimer); cancelAnimationFrame(toneRaf); setTone('dark');
   const go = () => measureTone(m, holder.api?.view?.());
   m._tone = go;
+  [0, 120, 400, 900, 1800].forEach(d => setTimeout(() => { if (lb.open && m.isConnected) go(); }, d));   /* retry: never stay on the previous picture's colours */
   if (c.video) {
     ['loadeddata', 'seeked', 'pause', 'play'].forEach(ev => m.addEventListener(ev, go));
     toneTimer = setInterval(() => { if (lb.open && !m.paused) go(); }, 450);
   } else {
     m.addEventListener('load', go);
+    m.decode && m.decode().then(go, () => {});
     holder.addEventListener('zoom', () => { cancelAnimationFrame(toneRaf); toneRaf = requestAnimationFrame(go); });
   }
 }
