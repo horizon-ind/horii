@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <title>horii</title>
+<meta name="description" content="A small, personal gallery for videos and images, hosted on GitHub Pages.">
+<meta name="theme-color" content="#41444B">
+<meta property="og:type" content="website">
+<meta property="og:title" content="horii">
+<meta property="og:description" content="A small, personal gallery for videos and images, hosted on GitHub Pages.">
+<meta property="og:url" content="__BASE_URL__/">
+<meta property="og:image" content="__BASE_URL__/cover.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="horii, a small personal gallery for videos and images">
+<meta name="twitter:card" content="summary_large_image">
 <!-- link preview (Discord, messaging apps, search): title, description and the colour of the stripe on Discord -->
 <meta name="description" content="A small, personal gallery for videos and images, hosted on GitHub Pages.">
 <meta name="theme-color" content="#41444B">
@@ -68,8 +80,8 @@ img,video{-webkit-user-drag:none}
 dialog{border:1px solid var(--edge);padding:0;background:rgba(30,30,34,.72);backdrop-filter:blur(40px) saturate(1.5);-webkit-backdrop-filter:blur(40px) saturate(1.5);color:var(--ink);width:min(96vw,900px);max-width:96vw;max-height:96vh;max-height:96dvh;transition:width .45s cubic-bezier(.2,.8,.2,1),height .45s cubic-bezier(.2,.8,.2,1);border-radius:24px;overflow:hidden;box-shadow:0 40px 100px rgba(0,0,0,.6)}
 dialog[open]{display:flex;flex-direction:column}
 dialog::backdrop{background:rgba(0,0,0,.55);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
-.lb-bar{display:flex;gap:1rem;justify-content:space-between;align-items:center;padding:.9rem 1.1rem}
-.lb-bar h2{margin:0;font-size:1.1rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb-bar{position:absolute;top:0;left:0;right:0;z-index:12;display:flex;gap:1rem;justify-content:space-between;align-items:center;padding:.9rem 1.1rem;pointer-events:none;color:var(--fg);transition:color .45s ease;--fg:#fff;--chip:rgba(20,20,24,.34);--chip-hover:rgba(20,20,24,.52);--chip-edge:rgba(255,255,255,.22);--ts:0 1px 14px rgba(0,0,0,.55);--scrim:rgba(0,0,0,.3)}
+.lb-bar h2{margin:0;font-size:1.1rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--fg);text-shadow:var(--ts);transition:color .45s ease,text-shadow .45s ease}
 .lb-bar div{display:flex;gap:.4rem;flex-shrink:0}
 .icon{display:grid;place-items:center;width:2.4rem;height:2.4rem;padding:0;border-radius:50%;background:var(--glass);border:1px solid var(--edge);color:var(--ink);cursor:pointer;transition:background .2s,transform .2s}
 .icon[hidden]{display:none}
@@ -275,6 +287,12 @@ body.panel-open .panel{opacity:1;visibility:visible;pointer-events:auto;transfor
 .thumb:not(.loaded)::before{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.06) 50%,transparent 70%) 120% 0/220% 100%;animation:shimmer 1.4s linear infinite}
 @keyframes shimmer{to{background-position:-120% 0}}
 @media (prefers-reduced-motion:reduce){.thumb:not(.loaded)::before{animation:none}}
+
+/* floating title bar: colours follow how bright the picture behind it is */
+.lb-bar::before{content:"";position:absolute;inset:0 0 -1.4rem 0;z-index:-1;pointer-events:none;background:linear-gradient(var(--scrim),transparent)}
+#lb[data-tone=light] .lb-bar{--fg:#101114;--chip:rgba(255,255,255,.5);--chip-hover:rgba(255,255,255,.7);--chip-edge:rgba(0,0,0,.14);--ts:0 1px 14px rgba(255,255,255,.6);--scrim:rgba(255,255,255,.3)}
+.lb-bar .icon{pointer-events:auto;color:var(--fg);background:var(--chip);border-color:var(--chip-edge);backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);transition:background .25s,transform .2s,color .45s,border-color .45s}
+.lb-bar .icon:hover,.lb-bar .icon:focus-visible{background:var(--chip-hover)}
 </style>
 </head>
 <body>
@@ -607,7 +625,7 @@ let anim = null, closing = false;
 
 function fit(c) {
   const w = c.w || 1600, h = c.h || 900;
-  const head = lb.querySelector('.lb-bar').offsetHeight || 62;
+  const head = 0; /* the title bar floats over the picture */
   const maxW = Math.min(innerWidth * .96, 1280), maxH = innerHeight * .96 - head - 2;
   let s = Math.min(maxW / w, maxH / h);
   if (!c.video) s = Math.min(s, 2);
@@ -715,7 +733,8 @@ function buildViewer(img, c) {
   box.api = {
     zin: () => zoomAt(box.clientWidth / 2, box.clientHeight / 2, z * 1.6, true),
     zout: () => zoomAt(box.clientWidth / 2, box.clientHeight / 2, z / 1.6, true),
-    reset: () => zoomAt(0, 0, 1, true)
+    reset: () => zoomAt(0, 0, 1, true),
+    view: () => ({ z, tx, ty })
   };
   box.addEventListener('wheel', e => { e.preventDefault(); const [x, y] = pos(e); zoomAt(x, y, z * Math.exp(-e.deltaY * .0015), false); }, { passive: false });
   return box;
@@ -886,6 +905,43 @@ copyBtn.onclick = async () => {
   showToast(ok ? 'Copied to clipboard' : 'Couldn’t copy the link', ok);
 };
 
+/* ---------- title bar tone: dark picture -> white text, bright picture -> dark text ---------- */
+const toneCvs = document.createElement('canvas'); toneCvs.width = 40; toneCvs.height = 10;
+const toneCtx = toneCvs.getContext('2d', { willReadFrequently: true });
+let toneTimer = 0, toneRaf = 0;
+const setTone = t => { lb.dataset.tone = t; };
+function measureTone(m, view) {
+  try {
+    if (!m.isConnected) return;
+    if ($('#stage .scover')) return setTone('dark');
+    const nw = m.videoWidth || m.naturalWidth, nh = m.videoHeight || m.naturalHeight;
+    if (!nw || !nh || (m.tagName === 'VIDEO' && m.readyState < 2)) return;
+    const st = $('#stage'), W = st.clientWidth, H = st.clientHeight;
+    if (!W || !H) return;
+    const hh = lb.querySelector('.lb-bar').offsetHeight || 64;
+    const z = view?.z || 1, tx = view?.tx || 0, ty = view?.ty || 0;   /* what part of the picture is visible when zoomed */
+    const sx = Math.max(0, -tx / z * nw / W), sy = Math.max(0, -ty / z * nh / H);
+    const sw = Math.max(1, Math.min(nw - sx, nw / z)), sh = Math.max(1, Math.min(nh - sy, hh / z * nh / H));
+    toneCtx.drawImage(m, sx, sy, sw, sh, 0, 0, 40, 10);
+    const d = toneCtx.getImageData(0, 0, 40, 10).data; let sum = 0;
+    for (let i = 0; i < d.length; i += 4) sum += .2126 * d[i] + .7152 * d[i + 1] + .0722 * d[i + 2];
+    const L = sum / (d.length / 4) / 255;
+    setTone(L > .6 ? 'light' : L < .46 ? 'dark' : (lb.dataset.tone || 'dark'));
+  } catch {}
+}
+function startTone(c, m, holder) {
+  clearInterval(toneTimer); cancelAnimationFrame(toneRaf); setTone('dark');
+  const go = () => measureTone(m, holder.api?.view?.());
+  m._tone = go;
+  if (c.video) {
+    ['loadeddata', 'seeked', 'pause', 'play'].forEach(ev => m.addEventListener(ev, go));
+    toneTimer = setInterval(() => { if (lb.open && !m.paused) go(); }, 450);
+  } else {
+    m.addEventListener('load', go);
+    holder.addEventListener('zoom', () => { cancelAnimationFrame(toneRaf); toneRaf = requestAnimationFrame(go); });
+  }
+}
+
 function open(i) {
   if (!shown.length || closing) return;
   const wasOpen = lb.open;
@@ -908,7 +964,8 @@ function open(i) {
     const go = () => {
       reveal(c); $('#lbTitle').textContent = c.title; glow(glowFor(c));
       if (c.video) m.play().catch(() => {});
-      if (REDUCED.matches) cover.remove(); else cover.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, easing: 'ease-out' }).onfinish = () => cover.remove();
+      const done = () => { cover.remove(); m._tone && m._tone(); };
+      if (REDUCED.matches) done(); else cover.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, easing: 'ease-out' }).onfinish = done;
     };
     cover.onclick = go;
     cover.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); go(); } });
@@ -918,6 +975,7 @@ function open(i) {
   if (!c.video) { holder.addEventListener('zoom', e => paintZoom(e.detail)); paintZoom(1); }
   fit(c);
   $('#stage').replaceChildren(holder);
+  startTone(c, m, holder);
   $('#lbTitle').textContent = c.title;
   copyBtn.hidden = LOCAL || c.src.startsWith('blob:'); /* local previews have no shareable address */
   copyIdle();
@@ -960,7 +1018,7 @@ async function closeLb() {
 $('#close').onclick = () => { $('#close').classList.add('done'); closeLb(); };
 lb.addEventListener('click', e => { if (e.target === lb) closeLb(); });
 lb.addEventListener('cancel', e => { e.preventDefault(); closeLb(); });
-lb.addEventListener('close', () => { $('#close').classList.remove('done'); hidePill(); hideToast(true); copyIdle(); $('#stage').replaceChildren(); glow(null); history.replaceState(null, '', location.pathname + location.search); });
+lb.addEventListener('close', () => { clearInterval(toneTimer); cancelAnimationFrame(toneRaf); $('#close').classList.remove('done'); hidePill(); hideToast(true); copyIdle(); $('#stage').replaceChildren(); glow(null); history.replaceState(null, '', location.pathname + location.search); });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && document.body.classList.contains('panel-open')) { closeDrawer(); return; }
   if (!lb.open || e.ctrlKey || e.metaKey || e.altKey) return;
