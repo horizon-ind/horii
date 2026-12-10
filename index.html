@@ -154,7 +154,7 @@ html{touch-action:manipulation}
 }
 
 /* bottom pill for images */
-.pill{inset:auto 0 calc(1.25rem + env(safe-area-inset-bottom,0px)) 0;width:max-content;max-width:calc(100vw - 1rem);margin:0 auto;padding:.35rem;gap:0;align-items:center;overflow:visible;color:var(--ink);background:rgba(30,30,34,.6);border:1px solid var(--edge);border-radius:99px;backdrop-filter:blur(28px) saturate(1.5);-webkit-backdrop-filter:blur(28px) saturate(1.5);box-shadow:0 18px 50px rgba(0,0,0,.5)}
+.pill{inset:auto 0 calc(1.25rem + env(safe-area-inset-bottom,0px)) 0;width:max-content;max-width:calc(100vw - 1rem);margin:0 auto;padding:.35rem;gap:0;align-items:center;overflow:visible;color:var(--ink);background:rgba(20,20,24,.34);border:1px solid rgba(255,255,255,.22);border-radius:99px;backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);box-shadow:none}
 .pill .icon,.pill .pct{flex:none}
 .pill:popover-open,.pill.inline:not([hidden]){display:flex}
 .pill.inline{position:absolute}
@@ -633,9 +633,11 @@ let anim = null, closing = false;
 function fit(c) {
   const w = c.w || 1600, h = c.h || 900;
   const head = 0; /* the title bar floats over the picture */
-  const maxW = Math.min(innerWidth * .96, 1280), maxH = innerHeight * .96 - head - 2;
+  const wide = w >= h;   /* landscape pictures and videos get the full window; portrait ones keep their size */
+  const K = .95;         /* a little breathing room around the viewer */
+  const maxW = Math.min(innerWidth * .96, wide ? 2400 : 1280) * K, maxH = (innerHeight * .96 - head - 2) * K;
   let s = Math.min(maxW / w, maxH / h);
-  if (!c.video) s = Math.min(s, 2);
+  if (!c.video) s = Math.min(s, wide ? 3 : 2);
   const mw = Math.max(w * s, Math.min(innerWidth * .96, 380) - 2);
   const mh = Math.min(mw * h / w, maxH);
   lb.style.width = Math.round(mw + 2) + 'px';
